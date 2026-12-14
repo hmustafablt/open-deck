@@ -3,10 +3,11 @@ import ctypes
 import json
 import socket
 import subprocess
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Set
+from typing import Optional, Set
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
@@ -24,9 +25,10 @@ clients: Set[WebSocket] = set()
 extension_clients: Set[WebSocket] = set()
 
 system_state = {
-    "volume": 50,
-    "brightness": 75,
+    "volume": 100,
+    "brightness": 100,
     "muted": False,
+    "_last_steps": 50,
 }
 
 media_state = {
@@ -39,6 +41,82 @@ media_state = {
     "thumbnail": "",
     "updated_at": time.monotonic(),
 }
+
+
+class BrightnessController:
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._proc: Optional[subprocess.Popen] = None
+
+    def _start_proc(self):
+        creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        self._proc = subprocess.Popen(
+            [
+                "powershell",
+                "-NoLogo",
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle",
+                "Hidden",
+                "-Command",
+                "-",
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            bufsize=1,
+            creationflags=creation_flags,
+        )
+        if self._proc.stdin is not None:
+            self._proc.stdin.write(
+                "$bMethods = Get-WmiObject -Namespace root/wmi "
+                "-Class WmiMonitorBrightnessMethods -ErrorAction SilentlyContinue\n"
+            )
+            self._proc.stdin.flush()
+
+    def set_brightness(self, percent: int):
+        clamped = max(0, min(100, int(percent)))
+        cmd = (
+            "if (-not $bMethods) { "
+            "$bMethods = Get-WmiObject -Namespace root/wmi "
+            "-Class WmiMonitorBrightnessMethods -ErrorAction SilentlyContinue }; "
+            f"if ($bMethods) {{ $bMethods | ForEach-Object {{ $_.WmiSetBrightness(1, {clamped}) }} }}\n"
+        )
+        with self._lock:
+            for _ in range(2):
+                try:
+                    if (
+                        self._proc is None
+                        or self._proc.poll() is not None
+                        or self._proc.stdin is None
+                    ):
+                        self._start_proc()
+                    if self._proc is not None and self._proc.stdin is not None:
+                        self._proc.stdin.write(cmd)
+                        self._proc.stdin.flush()
+                    return
+                except Exception:
+                    self.close()
+
+    def close(self):
+        if self._proc is not None:
+            try:
+                if self._proc.stdin is not None:
+                    self._proc.stdin.close()
+                self._proc.terminate()
+            except Exception:
+                pass
+            finally:
+                self._proc = None
+
+
+brightness_ctrl = BrightnessController()
+brightness_event: Optional[asyncio.Event] = None
+volume_event: Optional[asyncio.Event] = None
+target_brightness: Optional[int] = None
+target_volume: Optional[int] = None
 
 
 def load_config() -> dict:
@@ -177,33 +255,14 @@ def update_media_from_payload(raw_data: dict):
 def set_windows_volume(percent: int):
     clamped = max(0, min(100, int(percent)))
     system_state["volume"] = clamped
-    prev_steps = int(system_state.get("_last_steps", round(clamped / 2)))
+    prev_steps = int(system_state.get("_last_steps", 50))
     new_steps = int(round(clamped / 2))
     system_state["_last_steps"] = new_steps
     diff = new_steps - prev_steps
     vk = 0xAF if diff > 0 else 0xAE
-    for _ in range(min(abs(diff), 25)):
+    for _ in range(min(abs(diff), 50)):
         ctypes.windll.user32.keybd_event(vk, 0, 0, 0)
         ctypes.windll.user32.keybd_event(vk, 0, 0x0002, 0)
-
-
-def set_windows_brightness(percent: int):
-    clamped = max(0, min(100, int(percent)))
-    system_state["brightness"] = clamped
-    cmd = (
-        f"(Get-WmiObject -Namespace root/wmi -Class WmiMonitorBrightnessMethods "
-        f"-ErrorAction SilentlyContinue) | ForEach-Object {{ $_.WmiSetBrightness(1, {clamped}) }}"
-    )
-    try:
-        subprocess.run(
-            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", cmd],
-            timeout=2.0,
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-    except Exception:
-        pass
 
 
 async def broadcast(payload: dict):
@@ -230,6 +289,10 @@ async def send_to_extension(payload: dict):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global brightness_event, volume_event
+    brightness_event = asyncio.Event()
+    volume_event = asyncio.Event()
+
     async def telemetry_worker():
         while True:
             await asyncio.sleep(1.5)
@@ -241,11 +304,41 @@ async def lifespan(app: FastAPI):
                     "media": get_current_media_snapshot(),
                 })
 
-    task = asyncio.create_task(telemetry_worker())
+    async def brightness_worker():
+        last_applied = None
+        while True:
+            assert brightness_event is not None
+            await brightness_event.wait()
+            brightness_event.clear()
+            val = target_brightness
+            if val is not None and val != last_applied:
+                last_applied = val
+                await asyncio.to_thread(brightness_ctrl.set_brightness, val)
+                await broadcast({"type": "state", "state": system_state})
+
+    async def volume_worker():
+        last_applied = None
+        while True:
+            assert volume_event is not None
+            await volume_event.wait()
+            volume_event.clear()
+            val = target_volume
+            if val is not None and val != last_applied:
+                last_applied = val
+                await asyncio.to_thread(set_windows_volume, val)
+                await broadcast({"type": "state", "state": system_state})
+
+    tasks = [
+        asyncio.create_task(telemetry_worker()),
+        asyncio.create_task(brightness_worker()),
+        asyncio.create_task(volume_worker()),
+    ]
     try:
         yield
     finally:
-        task.cancel()
+        for t in tasks:
+            t.cancel()
+        brightness_ctrl.close()
 
 
 app = FastAPI(title="OpenDeck", lifespan=lifespan)
@@ -275,6 +368,7 @@ async def api_status():
 
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
+    global target_brightness, target_volume
     await ws.accept()
     clients.add(ws)
     try:
@@ -329,14 +423,18 @@ async def websocket_endpoint(ws: WebSocket):
                 await broadcast({"type": "media", "media": get_current_media_snapshot()})
 
             elif msg_type == "set_volume":
-                val = int(data.get("value", 50))
-                await asyncio.to_thread(set_windows_volume, val)
-                await broadcast({"type": "state", "state": system_state})
+                val = max(0, min(100, int(data.get("value", 100))))
+                system_state["volume"] = val
+                target_volume = val
+                if volume_event is not None:
+                    volume_event.set()
 
             elif msg_type == "set_brightness":
-                val = int(data.get("value", 75))
-                await asyncio.to_thread(set_windows_brightness, val)
-                await broadcast({"type": "state", "state": system_state})
+                val = max(0, min(100, int(data.get("value", 100))))
+                system_state["brightness"] = val
+                target_brightness = val
+                if brightness_event is not None:
+                    brightness_event.set()
 
             elif msg_type == "get_processes":
                 procs = await asyncio.to_thread(sys_mon.get_processes, 40)

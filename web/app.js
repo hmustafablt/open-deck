@@ -39,6 +39,11 @@ let latestMediaAt = 0;
 let isSeeking = false;
 let seekLockUntil = 0;
 
+const sliderLock = {
+  volume: { dragging: false, lockUntil: 0, lastSentAt: 0, pendingTimer: null, lastValue: null },
+  brightness: { dragging: false, lockUntil: 0, lastSentAt: 0, pendingTimer: null, lastValue: null }
+};
+
 const cpuHistory = Array(24).fill(0);
 const netDownHistory = Array(24).fill(0);
 
@@ -391,11 +396,12 @@ function renderButtons(buttons) {
 
 function applySystemState(state) {
   if (!state) return;
-  if (typeof state.volume === "number") {
+  const now = Date.now();
+  if (typeof state.volume === "number" && !sliderLock.volume.dragging && now > sliderLock.volume.lockUntil) {
     volumeFill.style.height = `${state.volume}%`;
     volumeValue.textContent = `${state.volume}%`;
   }
-  if (typeof state.brightness === "number") {
+  if (typeof state.brightness === "number" && !sliderLock.brightness.dragging && now > sliderLock.brightness.lockUntil) {
     brightnessFill.style.height = `${state.brightness}%`;
     brightnessValue.textContent = `${state.brightness}%`;
   }
@@ -404,11 +410,27 @@ function applySystemState(state) {
 }
 
 function setupSlider(sliderEl, type) {
-  let dragging = false;
-  function updateFromY(clientY) {
+  const lock = sliderLock[type];
+
+  function dispatchValue(val, force) {
+    clearTimeout(lock.pendingTimer);
+    const now = Date.now();
+    if (force || now - lock.lastSentAt >= 45) {
+      lock.lastSentAt = now;
+      sendWS({ type: `set_${type}`, value: val });
+    } else {
+      lock.pendingTimer = setTimeout(() => {
+        lock.lastSentAt = Date.now();
+        sendWS({ type: `set_${type}`, value: lock.lastValue });
+      }, 45);
+    }
+  }
+
+  function updateFromY(clientY, forceSend) {
     const rect = sliderEl.getBoundingClientRect();
     const ratio = (rect.bottom - clientY) / rect.height;
     const val = Math.round(Math.max(0, Math.min(100, ratio * 100)));
+    lock.lastValue = val;
     if (type === "volume") {
       volumeFill.style.height = `${val}%`;
       volumeValue.textContent = `${val}%`;
@@ -416,20 +438,29 @@ function setupSlider(sliderEl, type) {
       brightnessFill.style.height = `${val}%`;
       brightnessValue.textContent = `${val}%`;
     }
-    sendWS({ type: `set_${type}`, value: val });
+    dispatchValue(val, forceSend);
+  }
+
+  function endDrag() {
+    if (!lock.dragging) return;
+    lock.dragging = false;
+    lock.lockUntil = Date.now() + 300;
+    if (lock.lastValue !== null) {
+      dispatchValue(lock.lastValue, true);
+    }
   }
 
   sliderEl.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     sliderEl.setPointerCapture(e.pointerId);
-    dragging = true;
-    updateFromY(e.clientY);
+    lock.dragging = true;
+    updateFromY(e.clientY, true);
   });
   sliderEl.addEventListener("pointermove", (e) => {
-    if (dragging) updateFromY(e.clientY);
+    if (lock.dragging) updateFromY(e.clientY, false);
   });
-  sliderEl.addEventListener("pointerup", () => { dragging = false; });
-  sliderEl.addEventListener("pointercancel", () => { dragging = false; });
+  sliderEl.addEventListener("pointerup", endDrag);
+  sliderEl.addEventListener("pointercancel", endDrag);
 }
 
 setupSlider(brightnessSlider, "brightness");
