@@ -21,6 +21,7 @@ const statusDot = document.getElementById("statusDot");
 const statusText = document.getElementById("statusText");
 const appTitle = document.getElementById("appTitle");
 const buttonGrid = document.getElementById("buttonGrid");
+const pageBar = document.getElementById("pageBar");
 const toastEl = document.getElementById("toast");
 
 const brightnessSlider = document.getElementById("brightnessSlider");
@@ -34,6 +35,9 @@ const volumeValue = document.getElementById("volumeValue");
 let ws = null;
 let reconnectTimer = null;
 let toastTimer = null;
+let deckPages = [];
+let activePageId = localStorage.getItem("opendeck_active_page") || null;
+let latestSystemState = null;
 let latestMedia = null;
 let latestMediaAt = 0;
 let isSeeking = false;
@@ -316,8 +320,7 @@ function createMediaWidget() {
 }
 
 function applyMediaState(info) {
-  const widget = document.getElementById("mediaWidget");
-  if (!widget || !info) return;
+  if (!info) return;
 
   const isSameTrack =
     info.title === latestMedia?.title && info.artist === latestMedia?.artist;
@@ -328,6 +331,9 @@ function applyMediaState(info) {
 
   latestMedia = info;
   latestMediaAt = Date.now();
+
+  const widget = document.getElementById("mediaWidget");
+  if (!widget) return;
 
   const img = document.getElementById("mediaArtImg");
   const titleEl = document.getElementById("mediaTitle");
@@ -352,12 +358,62 @@ function applyMediaState(info) {
   if (!isSeeking) updateProgressUI();
 }
 
-function renderButtons(buttons) {
+function normalizePages(config) {
+  if (Array.isArray(config?.pages) && config.pages.length > 0) {
+    return config.pages;
+  }
+  return [
+    {
+      id: "home",
+      name: "Ana Ekran",
+      show_media: true,
+      buttons: config?.buttons || []
+    }
+  ];
+}
+
+function renderPageBar() {
+  if (!pageBar) return;
+  pageBar.innerHTML = "";
+  pageBar.classList.toggle("hidden", deckPages.length <= 1);
+
+  deckPages.forEach((page) => {
+    const pill = document.createElement("button");
+    pill.className = "page-pill" + (page.id === activePageId ? " active" : "");
+    pill.textContent = page.name || page.id;
+    pill.addEventListener("click", () => {
+      if (navigator.vibrate) navigator.vibrate(10);
+      if (activePageId === page.id) return;
+      activePageId = page.id;
+      localStorage.setItem("opendeck_active_page", activePageId);
+      renderPageBar();
+      renderActivePage();
+    });
+    pageBar.appendChild(pill);
+  });
+}
+
+function renderActivePage() {
+  if (!deckPages.length) return;
+  let pageIndex = deckPages.findIndex((p) => p.id === activePageId);
+  if (pageIndex === -1) {
+    pageIndex = 0;
+    activePageId = deckPages[0].id;
+    localStorage.setItem("opendeck_active_page", activePageId);
+  }
+
+  const page = deckPages[pageIndex];
+  const showMedia = page.show_media !== undefined ? Boolean(page.show_media) : pageIndex === 0;
+  const maxButtons = showMedia ? 21 : 25;
+  const pageButtons = (page.buttons || []).slice(0, maxButtons);
+
   buttonGrid.innerHTML = "";
-  (buttons || []).slice(0, 21).forEach((btn) => {
+
+  pageButtons.forEach((btn) => {
     const el = document.createElement("button");
     el.className = "deck-btn";
     el.dataset.id = btn.id;
+    el.dataset.type = btn.type || "";
     el.style.setProperty("--btn-color", btn.color || "#161A24");
 
     const isUrl = typeof btn.icon === "string" && /^https?:\/\//i.test(btn.icon);
@@ -382,7 +438,7 @@ function renderButtons(buttons) {
       if (btn.type === "media") {
         sendWS({ type: "media_control", action: btn.value });
       } else {
-        sendWS({ type: "press", id: btn.id });
+        sendWS({ type: "press", id: btn.id, page_id: page.id });
       }
       showToast(btn.label);
     });
@@ -390,12 +446,24 @@ function renderButtons(buttons) {
     buttonGrid.appendChild(el);
   });
 
-  buttonGrid.appendChild(createMediaWidget());
-  if (latestMedia) applyMediaState(latestMedia);
+  const emptyCount = maxButtons - pageButtons.length;
+  for (let i = 0; i < emptyCount; i++) {
+    const emptySlot = document.createElement("div");
+    emptySlot.className = "deck-slot-empty";
+    buttonGrid.appendChild(emptySlot);
+  }
+
+  if (showMedia) {
+    buttonGrid.appendChild(createMediaWidget());
+    if (latestMedia) applyMediaState(latestMedia);
+  }
+
+  if (latestSystemState) applySystemState(latestSystemState);
 }
 
 function applySystemState(state) {
   if (!state) return;
+  latestSystemState = state;
   const now = Date.now();
   if (typeof state.volume === "number" && !sliderLock.volume.dragging && now > sliderLock.volume.lockUntil) {
     volumeFill.style.height = `${state.volume}%`;
@@ -405,8 +473,9 @@ function applySystemState(state) {
     brightnessFill.style.height = `${state.brightness}%`;
     brightnessValue.textContent = `${state.brightness}%`;
   }
-  const muteBtn = document.querySelector('.deck-btn[data-id="mute"]');
-  if (muteBtn) muteBtn.classList.toggle("is-active", Boolean(state.muted));
+  document.querySelectorAll('.deck-btn[data-type="mute_toggle"]').forEach((muteBtn) => {
+    muteBtn.classList.toggle("is-active", Boolean(state.muted));
+  });
 }
 
 function setupSlider(sliderEl, type) {
@@ -478,7 +547,10 @@ function connectWS() {
     if (data.type === "init") {
       if (data.config?.app_name) appTitle.textContent = data.config.app_name;
       if (data.media) latestMedia = data.media;
-      renderButtons(data.config?.buttons || []);
+      if (data.state) latestSystemState = data.state;
+      deckPages = normalizePages(data.config);
+      renderPageBar();
+      renderActivePage();
       applySystemState(data.state);
       applyMediaState(data.media);
       applySysStats(data.metrics);

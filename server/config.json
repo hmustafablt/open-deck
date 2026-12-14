@@ -1,188 +1,501 @@
 {
   "app_name": "OpenDeck",
-  "buttons": [
+  "pages": [
     {
-      "id": "youtube",
-      "label": "YouTube",
-      "icon": "youtube",
-      "color": "#14161C",
-      "type": "url",
-      "value": "https://www.youtube.com"
+      "id": "home",
+      "name": "Ana Ekran",
+      "show_media": true,
+      "buttons": [
+        {
+          "id": "youtube",
+          "label": "YouTube",
+          "icon": "youtube",
+          "color": "#14161C",
+          "type": "url",
+          "value": "https://www.youtube.com"
+        },
+        {
+          "id": "bein_connect",
+          "label": "beIN Connect",
+          "icon": "bein",
+          "color": "#5B21B6",
+          "type": "url",
+          "value": "https://www.beinconnect.com.tr"
+        },
+        {
+          "id": "chrome",
+          "label": "Chrome",
+          "icon": "chrome",
+          "color": "#171C26",
+          "type": "cmd",
+          "value": "start chrome"
+        },
+        {
+          "id": "explorer",
+          "label": "Dosya Gezgini",
+          "icon": "explorer",
+          "color": "#15253E",
+          "type": "cmd",
+          "value": "explorer.exe"
+        },
+        {
+          "id": "settings",
+          "label": "Ayarlar",
+          "icon": "settings",
+          "color": "#1E293B",
+          "type": "cmd",
+          "value": "start ms-settings:"
+        },
+        {
+          "id": "epic",
+          "label": "Epic Games",
+          "icon": "https://cdn.simpleicons.org/epicgames/FFFFFF",
+          "icon_fit": "contain",
+          "color": "#1A1C22",
+          "type": "app",
+          "value": "com.epicgames.launcher://"
+        },
+        {
+          "id": "steam",
+          "label": "Steam",
+          "icon": "https://commons.wikimedia.org/wiki/Special:FilePath/Steam_icon_logo.svg",
+          "icon_fit": "contain",
+          "color": "#0F1D30",
+          "type": "app",
+          "value": "steam://open/main"
+        },
+        {
+          "id": "xbox",
+          "label": "Xbox",
+          "icon": "xbox",
+          "color": "#107C10",
+          "type": "app",
+          "value": "xbox://"
+        },
+        {
+          "id": "ea_play",
+          "label": "EA Play",
+          "icon": "eaplay",
+          "color": "#161828",
+          "type": "cmd",
+          "value": "start \"\" \"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe\""
+        },
+        {
+          "id": "steelseries",
+          "label": "SteelSeries GG",
+          "icon": "https://cdn.simpleicons.org/steelseries/FF5500",
+          "icon_fit": "contain",
+          "color": "#14151A",
+          "type": "cmd",
+          "value": "start \"\" \"C:\\Program Files\\SteelSeries\\GG\\SteelSeriesGG.exe\""
+        },
+        {
+          "id": "valorant",
+          "label": "VALORANT",
+          "icon": "https://api.iconify.design/simple-icons/valorant.svg?color=%23ff4655",
+          "icon_fit": "contain",
+          "color": "#14161D",
+          "type": "app",
+          "value": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe",
+          "args": ["--launch-product=valorant", "--launch-patchline=live"]
+        },
+        {
+          "id": "sgw2",
+          "label": "Sniper GW 2",
+          "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/34870/header.jpg",
+          "icon_fit": "cover",
+          "color": "#141814",
+          "type": "app",
+          "value": "steam://rungameid/34870"
+        },
+        {
+          "id": "cod_mw3",
+          "label": "CoD MW III",
+          "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2519060/header.jpg",
+          "icon_fit": "cover",
+          "color": "#141418",
+          "type": "app",
+          "value": "steam://rungameid/1938090"
+        },
+        {
+          "id": "msfs2024",
+          "label": "Flight Sim 2024",
+          "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2537590/header.jpg",
+          "icon_fit": "cover",
+          "color": "#0F2F55",
+          "type": "app",
+          "value": "steam://rungameid/2537590"
+        },
+        {
+          "id": "omen",
+          "label": "OMEN Hub",
+          "icon": "https://commons.wikimedia.org/wiki/Special:FilePath/HP_Omen_logo.svg",
+          "icon_fit": "contain",
+          "color": "#111216",
+          "type": "cmd",
+          "value": "start omencommandcenter://"
+        },
+        {
+          "id": "record",
+          "label": "Ekran Kaydı",
+          "icon": "https://api.iconify.design/fluent/screenshot-record-24-filled.svg?color=%23ff453a",
+          "icon_fit": "contain",
+          "color": "#241115",
+          "type": "hotkey",
+          "value": ["win", "alt", "r"]
+        },
+        {
+          "id": "screenshot",
+          "label": "Ekran Alıntısı",
+          "icon": "https://api.iconify.design/fluent/screenshot-24-filled.svg?color=%2338bdf8",
+          "icon_fit": "contain",
+          "color": "#0F2438",
+          "type": "hotkey",
+          "value": ["win", "shift", "s"]
+        },
+        {
+          "id": "mute",
+          "label": "Sesi Kapat",
+          "icon": "https://api.iconify.design/fluent/speaker-mute-24-filled.svg?color=%23ff9f0a",
+          "icon_fit": "contain",
+          "color": "#26180B",
+          "type": "mute_toggle",
+          "value": ""
+        },
+        {
+          "id": "prev_track",
+          "label": "Önceki Parça",
+          "icon": "https://api.iconify.design/mdi/skip-previous.svg?color=%23ffffff",
+          "icon_fit": "contain",
+          "color": "#0E1016",
+          "type": "media",
+          "value": "prevtrack"
+        },
+        {
+          "id": "play_pause",
+          "label": "Oynat / Duraklat",
+          "icon": "https://api.iconify.design/mdi/play-pause.svg?color=%2330d158",
+          "icon_fit": "contain",
+          "color": "#0E1016",
+          "type": "media",
+          "value": "playpause"
+        },
+        {
+          "id": "next_track",
+          "label": "Sonraki Parça",
+          "icon": "https://api.iconify.design/mdi/skip-next.svg?color=%23ffffff",
+          "icon_fit": "contain",
+          "color": "#0E1016",
+          "type": "media",
+          "value": "nexttrack"
+        }
+      ]
     },
     {
-      "id": "bein_connect",
-      "label": "beIN Connect",
-      "icon": "bein",
-      "color": "#5B21B6",
-      "type": "url",
-      "value": "https://www.beinconnect.com.tr"
+      "id": "games",
+      "name": "Oyun",
+      "show_media": false,
+      "buttons": [
+        {
+          "id": "game_valorant",
+          "label": "VALORANT",
+          "icon": "https://api.iconify.design/simple-icons/valorant.svg?color=%23ff4655",
+          "icon_fit": "contain",
+          "color": "#14161D",
+          "type": "app",
+          "value": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe",
+          "args": ["--launch-product=valorant", "--launch-patchline=live"]
+        },
+        {
+          "id": "game_sgw2",
+          "label": "Sniper GW 2",
+          "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/34870/header.jpg",
+          "icon_fit": "cover",
+          "color": "#141814",
+          "type": "app",
+          "value": "steam://rungameid/34870"
+        },
+        {
+          "id": "game_cod_mw3",
+          "label": "CoD MW III",
+          "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2519060/header.jpg",
+          "icon_fit": "cover",
+          "color": "#141418",
+          "type": "app",
+          "value": "steam://rungameid/1938090"
+        },
+        {
+          "id": "game_msfs2024",
+          "label": "Flight Sim 2024",
+          "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2537590/header.jpg",
+          "icon_fit": "cover",
+          "color": "#0F2F55",
+          "type": "app",
+          "value": "steam://rungameid/2537590"
+        },
+        {
+          "id": "game_steam",
+          "label": "Steam",
+          "icon": "https://commons.wikimedia.org/wiki/Special:FilePath/Steam_icon_logo.svg",
+          "icon_fit": "contain",
+          "color": "#0F1D30",
+          "type": "app",
+          "value": "steam://open/main"
+        },
+        {
+          "id": "game_epic",
+          "label": "Epic Games",
+          "icon": "https://cdn.simpleicons.org/epicgames/FFFFFF",
+          "icon_fit": "contain",
+          "color": "#1A1C22",
+          "type": "app",
+          "value": "com.epicgames.launcher://"
+        },
+        {
+          "id": "game_xbox",
+          "label": "Xbox",
+          "icon": "xbox",
+          "color": "#107C10",
+          "type": "app",
+          "value": "xbox://"
+        },
+        {
+          "id": "game_ea_play",
+          "label": "EA Play",
+          "icon": "eaplay",
+          "color": "#161828",
+          "type": "cmd",
+          "value": "start \"\" \"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe\""
+        },
+        {
+          "id": "game_steelseries",
+          "label": "SteelSeries GG",
+          "icon": "https://cdn.simpleicons.org/steelseries/FF5500",
+          "icon_fit": "contain",
+          "color": "#14151A",
+          "type": "cmd",
+          "value": "start \"\" \"C:\\Program Files\\SteelSeries\\GG\\SteelSeriesGG.exe\""
+        },
+        {
+          "id": "game_omen",
+          "label": "OMEN Hub",
+          "icon": "https://commons.wikimedia.org/wiki/Special:FilePath/HP_Omen_logo.svg",
+          "icon_fit": "contain",
+          "color": "#111216",
+          "type": "cmd",
+          "value": "start omencommandcenter://"
+        },
+        {
+          "id": "game_record",
+          "label": "Ekran Kaydı",
+          "icon": "https://api.iconify.design/fluent/screenshot-record-24-filled.svg?color=%23ff453a",
+          "icon_fit": "contain",
+          "color": "#241115",
+          "type": "hotkey",
+          "value": ["win", "alt", "r"]
+        },
+        {
+          "id": "game_screenshot",
+          "label": "Ekran Alıntısı",
+          "icon": "https://api.iconify.design/fluent/screenshot-24-filled.svg?color=%2338bdf8",
+          "icon_fit": "contain",
+          "color": "#0F2438",
+          "type": "hotkey",
+          "value": ["win", "shift", "s"]
+        }
+      ]
     },
     {
-      "id": "chrome",
-      "label": "Chrome",
-      "icon": "chrome",
-      "color": "#171C26",
-      "type": "cmd",
-      "value": "start chrome"
+      "id": "system",
+      "name": "Sistem",
+      "show_media": false,
+      "buttons": [
+        {
+          "id": "sys_settings",
+          "label": "Ayarlar",
+          "icon": "settings",
+          "color": "#1E293B",
+          "type": "cmd",
+          "value": "start ms-settings:"
+        },
+        {
+          "id": "sys_explorer",
+          "label": "Dosya Gezgini",
+          "icon": "explorer",
+          "color": "#15253E",
+          "type": "cmd",
+          "value": "explorer.exe"
+        },
+        {
+          "id": "sys_taskmgr",
+          "label": "Görev Yöneticisi",
+          "icon": "https://api.iconify.design/mdi/monitor-dashboard.svg?color=%2338bdf8",
+          "icon_fit": "contain",
+          "color": "#112233",
+          "type": "cmd",
+          "value": "taskmgr.exe"
+        },
+        {
+          "id": "sys_sound",
+          "label": "Ses Ayarları",
+          "icon": "https://api.iconify.design/fluent/speaker-settings-24-filled.svg?color=%23a78bfa",
+          "icon_fit": "contain",
+          "color": "#1E1633",
+          "type": "cmd",
+          "value": "start ms-settings:sound"
+        },
+        {
+          "id": "sys_network",
+          "label": "Ağ Ayarları",
+          "icon": "https://api.iconify.design/mdi/lan-connect.svg?color=%2330d158",
+          "icon_fit": "contain",
+          "color": "#10281B",
+          "type": "cmd",
+          "value": "start ms-settings:network"
+        },
+        {
+          "id": "sys_calc",
+          "label": "Hesap Makinesi",
+          "icon": "https://api.iconify.design/mdi/calculator-variant.svg?color=%23fbbf24",
+          "icon_fit": "contain",
+          "color": "#261E0D",
+          "type": "cmd",
+          "value": "calc.exe"
+        },
+        {
+          "id": "sys_notepad",
+          "label": "Not Defteri",
+          "icon": "https://api.iconify.design/mdi/note-edit-outline.svg?color=%2360a5fa",
+          "icon_fit": "contain",
+          "color": "#132036",
+          "type": "cmd",
+          "value": "notepad.exe"
+        },
+        {
+          "id": "sys_desktop",
+          "label": "Masaüstü",
+          "icon": "https://api.iconify.design/mdi/monitor.svg?color=%23e2e8f0",
+          "icon_fit": "contain",
+          "color": "#1A2230",
+          "type": "hotkey",
+          "value": ["win", "d"]
+        },
+        {
+          "id": "sys_mute",
+          "label": "Sesi Kapat",
+          "icon": "https://api.iconify.design/fluent/speaker-mute-24-filled.svg?color=%23ff9f0a",
+          "icon_fit": "contain",
+          "color": "#26180B",
+          "type": "mute_toggle",
+          "value": ""
+        },
+        {
+          "id": "sys_lock",
+          "label": "PC Kilitle",
+          "icon": "https://api.iconify.design/mdi/lock.svg?color=%23ff453a",
+          "icon_fit": "contain",
+          "color": "#2B1215",
+          "type": "cmd",
+          "value": "rundll32.exe user32.dll,LockWorkStation"
+        }
+      ]
     },
     {
-      "id": "explorer",
-      "label": "Dosya Gezgini",
-      "icon": "explorer",
-      "color": "#15253E",
-      "type": "cmd",
-      "value": "explorer.exe"
-    },
-    {
-      "id": "settings",
-      "label": "Ayarlar",
-      "icon": "settings",
-      "color": "#1E293B",
-      "type": "cmd",
-      "value": "start ms-settings:"
-    },
-    {
-      "id": "epic",
-      "label": "Epic Games",
-      "icon": "https://cdn.simpleicons.org/epicgames/FFFFFF",
-      "icon_fit": "contain",
-      "color": "#1A1C22",
-      "type": "app",
-      "value": "com.epicgames.launcher://"
-    },
-    {
-      "id": "steam",
-      "label": "Steam",
-      "icon": "https://commons.wikimedia.org/wiki/Special:FilePath/Steam_icon_logo.svg",
-      "icon_fit": "contain",
-      "color": "#0F1D30",
-      "type": "app",
-      "value": "steam://open/main"
-    },
-    {
-      "id": "xbox",
-      "label": "Xbox",
-      "icon": "xbox",
-      "color": "#107C10",
-      "type": "app",
-      "value": "xbox://"
-    },
-    {
-      "id": "ea_play",
-      "label": "EA Play",
-      "icon": "eaplay",
-      "color": "#161828",
-      "type": "cmd",
-      "value": "start \"\" \"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe\""
-    },
-    {
-      "id": "steelseries",
-      "label": "SteelSeries GG",
-      "icon": "https://cdn.simpleicons.org/steelseries/FF5500",
-      "icon_fit": "contain",
-      "color": "#14151A",
-      "type": "cmd",
-      "value": "start \"\" \"C:\\Program Files\\SteelSeries\\GG\\SteelSeriesGG.exe\""
-    },
-    {
-      "id": "valorant",
-      "label": "VALORANT",
-      "icon": "https://api.iconify.design/simple-icons/valorant.svg?color=%23ff4655",
-      "icon_fit": "contain",
-      "color": "#14161D",
-      "type": "app",
-      "value": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe",
-      "args": ["--launch-product=valorant", "--launch-patchline=live"]
-    },
-    {
-      "id": "sgw2",
-      "label": "Sniper GW 2",
-      "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/34870/header.jpg",
-      "icon_fit": "cover",
-      "color": "#141814",
-      "type": "app",
-      "value": "steam://rungameid/34870"
-    },
-    {
-      "id": "cod_mw3",
-      "label": "CoD MW III",
-      "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2519060/header.jpg",
-      "icon_fit": "cover",
-      "color": "#141418",
-      "type": "app",
-      "value": "steam://rungameid/1938090"
-    },
-    {
-      "id": "msfs2024",
-      "label": "Flight Sim 2024",
-      "icon": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2537590/header.jpg",
-      "icon_fit": "cover",
-      "color": "#0F2F55",
-      "type": "app",
-      "value": "steam://rungameid/2537590"
-    },
-    {
-      "id": "omen",
-      "label": "OMEN Hub",
-      "icon": "https://commons.wikimedia.org/wiki/Special:FilePath/HP_Omen_logo.svg",
-      "icon_fit": "contain",
-      "color": "#111216",
-      "type": "cmd",
-      "value": "start omencommandcenter://"
-    },
-    {
-      "id": "record",
-      "label": "Ekran Kaydı",
-      "icon": "https://api.iconify.design/fluent/screenshot-record-24-filled.svg?color=%23ff453a",
-      "icon_fit": "contain",
-      "color": "#241115",
-      "type": "hotkey",
-      "value": ["win", "alt", "r"]
-    },
-    {
-      "id": "screenshot",
-      "label": "Ekran Alıntısı",
-      "icon": "https://api.iconify.design/fluent/screenshot-24-filled.svg?color=%2338bdf8",
-      "icon_fit": "contain",
-      "color": "#0F2438",
-      "type": "hotkey",
-      "value": ["win", "shift", "s"]
-    },
-    {
-      "id": "mute",
-      "label": "Sesi Kapat",
-      "icon": "https://api.iconify.design/fluent/speaker-mute-24-filled.svg?color=%23ff9f0a",
-      "icon_fit": "contain",
-      "color": "#26180B",
-      "type": "mute_toggle",
-      "value": ""
-    },
-    {
-      "id": "prev_track",
-      "label": "Önceki Parça",
-      "icon": "https://api.iconify.design/mdi/skip-previous.svg?color=%23ffffff",
-      "icon_fit": "contain",
-      "color": "#0E1016",
-      "type": "media",
-      "value": "prevtrack"
-    },
-    {
-      "id": "play_pause",
-      "label": "Oynat / Duraklat",
-      "icon": "https://api.iconify.design/mdi/play-pause.svg?color=%2330d158",
-      "icon_fit": "contain",
-      "color": "#0E1016",
-      "type": "media",
-      "value": "playpause"
-    },
-    {
-      "id": "next_track",
-      "label": "Sonraki Parça",
-      "icon": "https://api.iconify.design/mdi/skip-next.svg?color=%23ffffff",
-      "icon_fit": "contain",
-      "color": "#0E1016",
-      "type": "media",
-      "value": "nexttrack"
+      "id": "shortcuts",
+      "name": "Kısayollar",
+      "show_media": false,
+      "buttons": [
+        {
+          "id": "sc_copy",
+          "label": "Kopyala",
+          "icon": "https://api.iconify.design/mdi/content-copy.svg?color=%2338bdf8",
+          "icon_fit": "contain",
+          "color": "#102436",
+          "type": "hotkey",
+          "value": ["ctrl", "c"]
+        },
+        {
+          "id": "sc_paste",
+          "label": "Yapıştır",
+          "icon": "https://api.iconify.design/mdi/content-paste.svg?color=%2330d158",
+          "icon_fit": "contain",
+          "color": "#10281B",
+          "type": "hotkey",
+          "value": ["ctrl", "v"]
+        },
+        {
+          "id": "sc_cut",
+          "label": "Kes",
+          "icon": "https://api.iconify.design/mdi/content-cut.svg?color=%23fbbf24",
+          "icon_fit": "contain",
+          "color": "#28200D",
+          "type": "hotkey",
+          "value": ["ctrl", "x"]
+        },
+        {
+          "id": "sc_undo",
+          "label": "Geri Al",
+          "icon": "https://api.iconify.design/mdi/undo-variant.svg?color=%23f87171",
+          "icon_fit": "contain",
+          "color": "#281416",
+          "type": "hotkey",
+          "value": ["ctrl", "z"]
+        },
+        {
+          "id": "sc_redo",
+          "label": "İleri Al",
+          "icon": "https://api.iconify.design/mdi/redo-variant.svg?color=%23a78bfa",
+          "icon_fit": "contain",
+          "color": "#1E1633",
+          "type": "hotkey",
+          "value": ["ctrl", "y"]
+        },
+        {
+          "id": "sc_select_all",
+          "label": "Tümünü Seç",
+          "icon": "https://api.iconify.design/mdi/select-all.svg?color=%23cbd5e1",
+          "icon_fit": "contain",
+          "color": "#1B2230",
+          "type": "hotkey",
+          "value": ["ctrl", "a"]
+        },
+        {
+          "id": "sc_alttab",
+          "label": "Pencere Değiştir",
+          "icon": "https://api.iconify.design/mdi/tab.svg?color=%2360a5fa",
+          "icon_fit": "contain",
+          "color": "#132238",
+          "type": "hotkey",
+          "value": ["alt", "tab"]
+        },
+        {
+          "id": "sc_newtab",
+          "label": "Yeni Sekme",
+          "icon": "https://api.iconify.design/mdi/tab-plus.svg?color=%2334d399",
+          "icon_fit": "contain",
+          "color": "#102820",
+          "type": "hotkey",
+          "value": ["ctrl", "t"]
+        },
+        {
+          "id": "sc_closetab",
+          "label": "Sekme Kapat",
+          "icon": "https://api.iconify.design/mdi/tab-remove.svg?color=%23fb7185",
+          "icon_fit": "contain",
+          "color": "#2A1219",
+          "type": "hotkey",
+          "value": ["ctrl", "w"]
+        },
+        {
+          "id": "sc_refresh",
+          "label": "Yenile",
+          "icon": "https://api.iconify.design/mdi/refresh.svg?color=%2338bdf8",
+          "icon_fit": "contain",
+          "color": "#112436",
+          "type": "hotkey",
+          "value": ["ctrl", "r"]
+        }
+      ]
     }
   ]
 }

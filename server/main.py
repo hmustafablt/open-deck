@@ -124,6 +124,33 @@ def load_config() -> dict:
         return json.load(f)
 
 
+def find_button(
+    cfg: dict,
+    btn_id: Optional[str],
+    page_id: Optional[str] = None,
+) -> Optional[dict]:
+    if not btn_id:
+        return None
+
+    pages = cfg.get("pages")
+    if isinstance(pages, list):
+        if page_id:
+            for page in pages:
+                if page.get("id") == page_id:
+                    for b in page.get("buttons", []):
+                        if b.get("id") == btn_id:
+                            return b
+        for page in pages:
+            for b in page.get("buttons", []):
+                if b.get("id") == btn_id:
+                    return b
+
+    for b in cfg.get("buttons", []):
+        if b.get("id") == btn_id:
+            return b
+    return None
+
+
 def get_local_ip() -> str:
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -388,8 +415,9 @@ async def websocket_endpoint(ws: WebSocket):
 
             if msg_type == "press":
                 btn_id = data.get("id")
+                page_id = data.get("page_id")
                 cfg = load_config()
-                btn = next((b for b in cfg.get("buttons", []) if b.get("id") == btn_id), None)
+                btn = find_button(cfg, btn_id, page_id)
                 if btn:
                     if btn.get("type") == "mute_toggle":
                         system_state["muted"] = not system_state["muted"]
