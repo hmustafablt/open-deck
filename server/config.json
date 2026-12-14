@@ -302,6 +302,23 @@
           "color": "#0F2438",
           "type": "hotkey",
           "value": ["win", "shift", "s"]
+        },
+        {
+          "id": "game_mic_mute",
+          "label": "Mikrofon Açık",
+          "icon": "mic_on",
+          "color": "#0F2A1E",
+          "type": "mic_mute",
+          "value": ""
+        },
+        {
+          "id": "game_audio_output",
+          "label": "Ses Çıkışı",
+          "icon": "output_speaker",
+          "color": "#112438",
+          "type": "audio_output_cycle",
+          "value": "",
+          "devices": []
         }
       ]
     },
@@ -388,6 +405,23 @@
           "color": "#26180B",
           "type": "mute_toggle",
           "value": ""
+        },
+        {
+          "id": "sys_mic_mute",
+          "label": "Mikrofon Açık",
+          "icon": "mic_on",
+          "color": "#0F2A1E",
+          "type": "mic_mute",
+          "value": ""
+        },
+        {
+          "id": "sys_audio_output",
+          "label": "Ses Çıkışı",
+          "icon": "output_speaker",
+          "color": "#112438",
+          "type": "audio_output_cycle",
+          "value": "",
+          "devices": []
         },
         {
           "id": "sys_lock",

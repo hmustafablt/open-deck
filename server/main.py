@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from actions import execute_button, send_media_key
+from audio_control import AudioController
 from system_monitor import SystemMonitor
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,6 +22,7 @@ CONFIG_PATH = BASE_DIR / "server" / "config.json"
 WEB_DIR = BASE_DIR / "web"
 
 sys_mon = SystemMonitor()
+audio_ctrl = AudioController()
 clients: Set[WebSocket] = set()
 extension_clients: Set[WebSocket] = set()
 
@@ -28,6 +30,8 @@ system_state = {
     "volume": 100,
     "brightness": 100,
     "muted": False,
+    "mic_muted": False,
+    "audio_output": "",
     "_last_steps": 50,
 }
 
@@ -292,6 +296,14 @@ def set_windows_volume(percent: int):
         ctypes.windll.user32.keybd_event(vk, 0, 0x0002, 0)
 
 
+async def sync_live_audio_state():
+    mic_muted, out_dev = await asyncio.to_thread(audio_ctrl.get_live_status)
+    if mic_muted is not None:
+        system_state["mic_muted"] = mic_muted
+    if out_dev is not None:
+        system_state["audio_output"] = str(out_dev.get("name") or "")
+
+
 async def broadcast(payload: dict):
     stale = []
     for ws in list(clients):
@@ -319,15 +331,18 @@ async def lifespan(app: FastAPI):
     global brightness_event, volume_event
     brightness_event = asyncio.Event()
     volume_event = asyncio.Event()
+    await sync_live_audio_state()
 
     async def telemetry_worker():
         while True:
             await asyncio.sleep(1.5)
             if clients:
                 metrics = await asyncio.to_thread(sys_mon.get_metrics)
+                await sync_live_audio_state()
                 await broadcast({
                     "type": "sys_stats",
                     "metrics": metrics,
+                    "state": system_state,
                     "media": get_current_media_snapshot(),
                 })
 
@@ -385,6 +400,7 @@ async def index():
 
 @app.get("/api/status")
 async def api_status():
+    await sync_live_audio_state()
     return JSONResponse({
         "status": "ok",
         "ip": get_local_ip(),
@@ -393,12 +409,19 @@ async def api_status():
     })
 
 
+@app.get("/api/audio-devices")
+async def api_audio_devices():
+    devices = await asyncio.to_thread(audio_ctrl.get_playback_devices)
+    return JSONResponse({"devices": devices})
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
     global target_brightness, target_volume
     await ws.accept()
     clients.add(ws)
     try:
+        await sync_live_audio_state()
         cfg = load_config()
         await ws.send_json({
             "type": "init",
@@ -419,10 +442,42 @@ async def websocket_endpoint(ws: WebSocket):
                 cfg = load_config()
                 btn = find_button(cfg, btn_id, page_id)
                 if btn:
-                    if btn.get("type") == "mute_toggle":
-                        system_state["muted"] = not system_state["muted"]
-                    msg = await asyncio.to_thread(execute_button, btn)
-                    await broadcast({"type": "state", "state": system_state, "toast": msg})
+                    btn_type = btn.get("type")
+                    if btn_type == "mic_mute":
+                        if not audio_ctrl.available:
+                            msg = "pycaw kurulu değil (pip install pycaw)"
+                        else:
+                            new_muted = await asyncio.to_thread(audio_ctrl.toggle_mic_mute)
+                            if new_muted is None:
+                                msg = "Aktif mikrofon bulunamadı"
+                            else:
+                                system_state["mic_muted"] = new_muted
+                                msg = "Mikrofon Kapatıldı" if new_muted else "Mikrofon Açıldı"
+                        await broadcast({"type": "state", "state": system_state, "toast": msg})
+                    elif btn_type == "audio_output_cycle":
+                        if not audio_ctrl.available:
+                            msg = "pycaw kurulu değil (pip install pycaw)"
+                        else:
+                            preferred = btn.get("devices")
+                            if not isinstance(preferred, list):
+                                preferred = None
+                            result = await asyncio.to_thread(
+                                audio_ctrl.cycle_playback_device, preferred
+                            )
+                            if result is None:
+                                msg = "Ses çıkışı değiştirilemedi"
+                            elif not result.get("changed"):
+                                system_state["audio_output"] = str(result.get("name") or "")
+                                msg = f"Tek aktif çıkış: {result['name']}"
+                            else:
+                                system_state["audio_output"] = str(result.get("name") or "")
+                                msg = f"Ses Çıkışı: {result['name']}"
+                        await broadcast({"type": "state", "state": system_state, "toast": msg})
+                    else:
+                        if btn_type == "mute_toggle":
+                            system_state["muted"] = not system_state["muted"]
+                        msg = await asyncio.to_thread(execute_button, btn)
+                        await broadcast({"type": "state", "state": system_state, "toast": msg})
 
             elif msg_type == "media_control":
                 action = str(data.get("action", "")).lower()
@@ -479,6 +534,7 @@ async def websocket_endpoint(ws: WebSocket):
                 })
 
             elif msg_type == "sync":
+                await sync_live_audio_state()
                 await ws.send_json({
                     "type": "init",
                     "config": load_config(),

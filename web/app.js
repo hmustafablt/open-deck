@@ -6,6 +6,11 @@ const ICONS = {
   settings: `<svg viewBox="0 0 24 24" fill="#CBD5E1"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>`,
   xbox: `<svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2a10 10 0 0 0-5.4 1.59c1.98.68 3.92 1.9 5.4 3.25 1.48-1.35 3.42-2.57 5.4-3.25A10 10 0 0 0 12 2zm7.07 2.94c-1.78 1.15-3.43 2.68-4.72 4.38 2.42 2.46 4.46 5.56 4.89 8.7A9.96 9.96 0 0 0 22 12a9.95 9.95 0 0 0-2.93-7.06zM4.93 4.94A9.95 9.95 0 0 0 2 12c0 2.34.81 4.49 2.16 6.19.43-3.14 2.47-6.24 4.89-8.7-1.29-1.7-2.94-3.23-4.72-4.38zM12 11.42c-2.75 2.24-5.27 5.38-5.94 8.43A9.94 9.94 0 0 0 12 22a9.94 9.94 0 0 0 5.94-2.15c-.67-3.05-3.19-6.19-5.94-8.43z"/></svg>`,
   eaplay: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#FF4747" stroke-width="3.5"/><text x="32" y="38" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black,Segoe UI,sans-serif" font-weight="900" font-size="20">EA</text></svg>`,
+  mic_on: `<svg viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="#30D158"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`,
+  mic_off: `<svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="#FFFFFF" opacity="0.28"/><path d="M9 9V5a3 3 0 0 1 6 0v5"/><path d="M5 10v2a7 7 0 0 0 11.9 5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/><line x1="3" y1="3" x2="21" y2="21" stroke="#FFFFFF" stroke-width="2.6"/></svg>`,
+  output_headphones: `<svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="13" width="4" height="7" rx="2" fill="#38BDF8"/><rect x="18" y="13" width="4" height="7" rx="2" fill="#38BDF8"/></svg>`,
+  output_speaker: `<svg viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#60A5FA"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>`,
+  output_monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
   default: `<svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>`
 };
 
@@ -358,6 +363,24 @@ function applyMediaState(info) {
   if (!isSeeking) updateProgressUI();
 }
 
+function getAudioOutputIcon(name) {
+  const lower = String(name || "").toLowerCase();
+  if (/(head|kulakl|arctis|sonar|buds|airpod|ear|gaming|chat|hyperx|logitech|razer)/.test(lower)) {
+    return ICONS.output_headphones;
+  }
+  if (/(hdmi|display|monitor|lenovo|nvidia|amd|lg|samsung|dell|asus|msi|aoc|viewsonic)/.test(lower)) {
+    return ICONS.output_monitor;
+  }
+  return ICONS.output_speaker;
+}
+
+function formatShortOutputName(name) {
+  const raw = String(name || "").trim();
+  if (!raw) return "Ses Çıkışı";
+  const beforeParen = raw.split("(")[0].trim();
+  return beforeParen || raw;
+}
+
 function normalizePages(config) {
   if (Array.isArray(config?.pages) && config.pages.length > 0) {
     return config.pages;
@@ -437,10 +460,13 @@ function renderActivePage() {
       setTimeout(() => el.classList.remove("pressed"), 140);
       if (btn.type === "media") {
         sendWS({ type: "media_control", action: btn.value });
+        showToast(btn.label);
+      } else if (btn.type === "mic_mute" || btn.type === "audio_output_cycle") {
+        sendWS({ type: "press", id: btn.id, page_id: page.id });
       } else {
         sendWS({ type: "press", id: btn.id, page_id: page.id });
+        showToast(btn.label);
       }
-      showToast(btn.label);
     });
 
     buttonGrid.appendChild(el);
@@ -476,6 +502,31 @@ function applySystemState(state) {
   document.querySelectorAll('.deck-btn[data-type="mute_toggle"]').forEach((muteBtn) => {
     muteBtn.classList.toggle("is-active", Boolean(state.muted));
   });
+  if (typeof state.mic_muted === "boolean") {
+    document.querySelectorAll('.deck-btn[data-type="mic_mute"]').forEach((micBtn) => {
+      micBtn.classList.toggle("mic-muted", state.mic_muted);
+      const badge = micBtn.querySelector(".btn-icon-badge");
+      const label = micBtn.querySelector(".btn-label");
+      if (badge) {
+        badge.innerHTML = state.mic_muted ? ICONS.mic_off : ICONS.mic_on;
+      }
+      if (label) {
+        label.textContent = state.mic_muted ? "Mikrofon Kapalı" : "Mikrofon Açık";
+      }
+    });
+  }
+  if (typeof state.audio_output === "string") {
+    document.querySelectorAll('.deck-btn[data-type="audio_output_cycle"]').forEach((outBtn) => {
+      const badge = outBtn.querySelector(".btn-icon-badge");
+      const label = outBtn.querySelector(".btn-label");
+      if (badge) {
+        badge.innerHTML = getAudioOutputIcon(state.audio_output);
+      }
+      if (label) {
+        label.textContent = formatShortOutputName(state.audio_output);
+      }
+    });
+  }
 }
 
 function setupSlider(sliderEl, type) {
@@ -561,6 +612,7 @@ function connectWS() {
       applyMediaState(data.media);
     } else if (data.type === "sys_stats") {
       applySysStats(data.metrics);
+      if (data.state) applySystemState(data.state);
       if (data.media && !isSeeking) applyMediaState(data.media);
     } else if (data.type === "processes") {
       renderProcesses(data.processes);
